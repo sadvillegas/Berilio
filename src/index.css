@@ -1,0 +1,274 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Brand palette */
+  --color-brand-black: 5 5 5;
+  --color-brand-gunmetal: 45 49 66;
+  --color-brand-silver: 191 192 192;
+  --color-brand-white: 255 255 255;
+  --color-brand-teal: 1 127 122;
+  --color-brand-flame: 1 127 122;
+  --color-brand-accent: 0 224 255;
+  --color-brand-dark: 10 10 10;
+
+  /* UI neutrals */
+  --color-ui-ink: 0 0 0;
+  --color-ui-graphite: 26 26 26;
+  --color-ui-slate: 47 79 79;
+  --color-ui-charcoal: 51 51 51;
+  --color-ui-muted: 102 102 102;
+  --color-ui-body: 229 229 229;
+
+  /* Providers */
+  --color-provider-soundcloud: 255 85 0;
+  --color-provider-bandcamp: 98 154 169;
+
+  /* Accents */
+  --color-accent-pointer: 234 92 31;
+}
+
+/* Accessibility: Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Mobile: Safe area insets for iOS */
+@supports (padding: max(0px)) {
+  body {
+    padding-left: max(0px, env(safe-area-inset-left));
+    padding-right: max(0px, env(safe-area-inset-right));
+  }
+}
+
+body {
+  background-color: rgb(var(--color-brand-black));
+  color: rgb(var(--color-ui-body));
+}
+
+/* Focus visible styles for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid rgb(var(--color-brand-teal));
+  outline-offset: 2px;
+}
+
+/* Ensure minimum touch target size (44x44px) */
+button, a, input, select, textarea {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Skip to main content link for screen readers */
+.skip-to-main {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: rgb(var(--color-brand-teal));
+  color: rgb(var(--color-brand-white));
+  padding: 8px;
+  text-decoration: none;
+  z-index: 100;
+}
+
+.skip-to-main:focus {
+  top: 0;
+}
+
+.no-scroll {
+  overflow: hidden;
+}
+
+.blur-orb {
+  filter: blur(80px);
+  mix-blend-mode: screen;
+}
+
+.stroke-text {
+  -webkit-text-stroke: 1px rgb(var(--color-brand-white) / 0.1);
+  color: transparent;
+}
+
+.stroke-text-dark {
+  -webkit-text-stroke: 1px rgb(var(--color-ui-ink) / 0.5);
+  color: transparent;
+}
+
+/* --- LUSION.CO STYLE EFFECTS --- */
+
+/* Chromatic aberration on hover */
+.chromatic-hover {
+  transition: filter 0.3s ease-out;
+}
+
+.chromatic-hover:hover {
+  filter: url(#chromatic-static);
+}
+
+/* Stronger chromatic effect */
+.chromatic-strong:hover {
+  filter: url(#chromatic-dynamic);
+}
+
+/* Glow chromatic effect */
+.chromatic-glow:hover {
+  filter: url(#chromatic-glow);
+}
+
+/* Glass distortion effect */
+.glass-distort {
+  filter: url(#glass-distortion);
+}
+
+/* RGB split text effect on hover */
+.rgb-text-hover {
+  position: relative;
+  transition: all 0.3s ease-out;
+}
+
+.rgb-text-hover::before,
+.rgb-text-hover::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: all 0.3s ease-out;
+}
+
+.rgb-text-hover::before {
+  color: rgba(255, 80, 80, 0.8);
+  z-index: -1;
+}
+
+.rgb-text-hover::after {
+  color: rgba(80, 120, 255, 0.8);
+  z-index: -2;
+}
+
+.rgb-text-hover:hover::before {
+  opacity: 1;
+  transform: translate(3px, -2px);
+}
+
+.rgb-text-hover:hover::after {
+  opacity: 1;
+  transform: translate(-3px, 2px);
+}
+
+/* Cursor-reactive card with subtle tilt */
+.cursor-tilt {
+  transition: transform 0.4s cubic-bezier(0.03, 0.98, 0.52, 0.99);
+  transform-style: preserve-3d;
+  perspective: 1000px;
+}
+
+/* Magnetic hover effect base styles */
+.magnetic-hover {
+  transition: transform 0.3s cubic-bezier(0.03, 0.98, 0.52, 0.99);
+}
+
+/* Distortion wave animation */
+@keyframes distortionWave {
+  0%, 100% {
+    filter: url(#chromatic-static);
+  }
+  50% {
+    filter: url(#chromatic-dynamic);
+  }
+}
+
+.distortion-wave {
+  animation: distortionWave 4s ease-in-out infinite;
+}
+
+/* Glitch effect for dramatic moments */
+@keyframes glitchEffect {
+  0%, 100% {
+    transform: translate(0);
+    filter: none;
+  }
+  20% {
+    transform: translate(-2px, 2px);
+    filter: url(#chromatic-dynamic);
+  }
+  40% {
+    transform: translate(2px, -2px);
+    filter: url(#chromatic-static);
+  }
+  60% {
+    transform: translate(-1px, -1px);
+    filter: url(#chromatic-dynamic);
+  }
+  80% {
+    transform: translate(1px, 1px);
+    filter: none;
+  }
+}
+
+.glitch-hover:hover {
+  animation: glitchEffect 0.4s ease-in-out;
+}
+
+/* Smooth cursor following glow */
+.cursor-glow-target {
+  position: relative;
+}
+
+.cursor-glow-target::before {
+  content: '';
+  position: absolute;
+  inset: -50px;
+  background: radial-gradient(
+    circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(1, 127, 122, 0.15) 0%,
+    transparent 50%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.cursor-glow-target:hover::before {
+  opacity: 1;
+}
+
+/* Refraction border effect */
+.refraction-border {
+  position: relative;
+  overflow: hidden;
+}
+
+.refraction-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 80, 80, 0.5) 0%,
+    rgba(80, 255, 120, 0.5) 50%,
+    rgba(80, 120, 255, 0.5) 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  pointer-events: none;
+}
+
+.refraction-border:hover::before {
+  opacity: 1;
+}

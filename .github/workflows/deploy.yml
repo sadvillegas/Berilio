@@ -1,0 +1,110 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_mysql, zip, bcmath
+          coverage: none
+
+      - name: Install Frontend Dependencies
+        run: npm ci
+
+      - name: Run Frontend Tests
+        run: npm test
+        continue-on-error: true
+
+      - name: Install Backend Dependencies
+        working-directory: ./backend
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Copy Backend Environment
+        working-directory: ./backend
+        run: cp .env.example .env
+
+      - name: Generate Application Key
+        working-directory: ./backend
+        run: php artisan key:generate
+
+      - name: Run Backend Tests
+        working-directory: ./backend
+        run: php artisan test
+        continue-on-error: true
+
+      - name: Build Frontend
+        run: npm run build
+        env:
+          VITE_API_URL: https://berilio.au/api
+
+  deploy:
+    name: Deploy to Production
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to Laravel Forge
+        uses: jbrooksuk/laravel-forge-action@v1.0.3
+        with:
+          trigger_url: ${{ secrets.FORGE_DEPLOY_WEBHOOK }}
+
+      - name: Wait for deployment
+        run: sleep 45
+
+      - name: Verify deployment - API health check
+        run: |
+          echo "Checking API health..."
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://berilio.au/api/up)
+          if [ $RESPONSE -eq 200 ]; then
+            echo "✅ API is healthy (Status: $RESPONSE)"
+          else
+            echo "❌ API health check failed (Status: $RESPONSE)"
+            exit 1
+          fi
+
+      - name: Verify deployment - Frontend
+        run: |
+          echo "Checking frontend..."
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://berilio.au)
+          if [ $RESPONSE -eq 200 ]; then
+            echo "✅ Frontend is accessible (Status: $RESPONSE)"
+          else
+            echo "❌ Frontend check failed (Status: $RESPONSE)"
+            exit 1
+          fi
+
+      - name: Notify deployment success
+        if: success()
+        run: |
+          echo "🎉 Deployment successful!"
+          echo "Frontend: https://berilio.au"
+          echo "API: https://berilio.au/api"
+
+      - name: Notify deployment failure
+        if: failure()
+        run: |
+          echo "❌ Deployment failed. Please check the logs."
+          exit 1
